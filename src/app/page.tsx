@@ -1,103 +1,265 @@
-import Image from "next/image";
+'use client'
 
-export default function Home() {
+import React from 'react';
+import { SearchResultModal } from '@/components/SearchResultModal';
+
+const LandingPage: React.FC = () => {
+  
+  const goToWriteReview = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+      window.location.href = '/write-review';
+  };
+
+  // Scroll to section by id
+  const scrollToSection = (id: string) => {
+      const el = document.getElementById(id);
+      if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+  };
+
+  // Header scroll effect
+  React.useEffect(() => {
+    const handleScroll = () => {
+      const header = document.getElementById('header');
+      if (header) {
+        if (window.scrollY > 100) {
+          header.style.background = 'rgba(251, 251, 253, 0.8)';
+          header.style.backdropFilter = 'saturate(180%) blur(20px)';
+        } else {
+          header.style.background = 'rgba(251, 251, 253, 0.8)';
+          header.style.backdropFilter = 'saturate(180%) blur(20px)';
+        }
+      }
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  // Mobile menu toggle
+  React.useEffect(() => {
+    const mobileMenu = document.querySelector('.mobile-menu');
+    const navLinks = document.querySelector('.nav-links');
+
+    const toggleNavLinks = () => {
+      if (navLinks && navLinks instanceof HTMLElement) {
+        navLinks.style.display = navLinks.style.display === 'flex' ? 'none' : 'flex';
+      }
+    };
+
+    if (mobileMenu) {
+      mobileMenu.addEventListener('click', toggleNavLinks);
+      return () => mobileMenu.removeEventListener('click', toggleNavLinks);
+    }
+    return;
+  }, []);
+
+  // Animation on scroll observer
+  React.useEffect(() => {
+    const observerOptions = {
+      threshold: 0.1,
+      rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver(function (entries) {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          (entry.target as HTMLElement).style.animation = 'fadeInUp 0.6s ease forwards';
+        }
+      });
+    }, observerOptions);
+
+    const cards = document.querySelectorAll('.feature-card, .step-card');
+    cards.forEach(card => observer.observe(card));
+
+    return () => {
+      cards.forEach(card => observer.unobserve(card));
+      observer.disconnect();
+    };
+  }, []);
+
+  // Button hover effects
+  const handleBtnMouseEnter = (e: React.MouseEvent<HTMLAnchorElement | HTMLButtonElement>) => {
+    const target = e.currentTarget as HTMLElement;
+    target.style.transform = 'translateY(-2px) scale(1.02)';
+    target.style.transition = 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
+  };
+
+  const handleBtnMouseLeave = (e: React.MouseEvent<HTMLAnchorElement | HTMLButtonElement>) => {
+    const target = e.currentTarget as HTMLElement;
+    target.style.transform = 'translateY(0) scale(1)';
+  };
+
+  // Attach hover handlers to all .btn elements after mount
+  React.useEffect(() => {
+    const btns = document.querySelectorAll('.btn');
+    btns.forEach(btn => {
+      btn.addEventListener('mouseenter', (e) => handleBtnMouseEnter(e as unknown as React.MouseEvent<HTMLAnchorElement | HTMLButtonElement>));
+      btn.addEventListener('mouseleave', (e) => handleBtnMouseLeave(e as unknown as React.MouseEvent<HTMLAnchorElement | HTMLButtonElement>));
+    });
+    return () => {
+      btns.forEach(btn => {
+        btn.removeEventListener('mouseenter', (e) => handleBtnMouseEnter(e as unknown as React.MouseEvent<HTMLAnchorElement | HTMLButtonElement>));
+        btn.removeEventListener('mouseleave', (e) => handleBtnMouseLeave(e as unknown as React.MouseEvent<HTMLAnchorElement | HTMLButtonElement>));
+      });
+    };
+  }, []);
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    <div>
+      <section className="hero" id="home">
+        <div className="hero-content">
+          <h1>Find the Perfect Course</h1>
+          <p>Make informed decisions with real student reviews and ratings from thousands of courses</p>
+          
+          <div className="search-container">
+            <div className="search-box">
+              <input
+                type="text"
+                className="search-input"
+                placeholder="Search courses from Rutgers & MIT (e.g., CS439, 6.006, Computer Science)..."
+              />
+              <button className="search-btn">
+                <svg width="16" height="16" viewBox="0 0 16 16" style={{ marginRight: 4, verticalAlign: 'middle' }}>
+                  <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z" fill="currentColor"/>
+                </svg>
+                Search
+              </button>
+            </div>
+          </div>
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+          <div style={{ marginTop: '2rem' }}>
+            <a className="btn btn-primary" style={{ marginRight: '1rem' }} onClick={e => { e.preventDefault(); scrollToSection("features"); }}>
+              Explore Features
+            </a>
+            <a className="btn btn-secondary" onClick={goToWriteReview}>
+              Write a Review
+            </a>
+          </div>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+      </section>
+      <section className="stats">
+          <div className="container">
+              <div className="stats-grid">
+                  <div className="stat-item">
+                      <h3>50K+</h3>
+                      <p>Course Reviews</p>
+                  </div>
+                  <div className="stat-item">
+                      <h3>15K+</h3>
+                      <p>Courses Listed</p>
+                  </div>
+                  <div className="stat-item">
+                      <h3>500+</h3>
+                      <p>Universities</p>
+                  </div>
+                  <div className="stat-item">
+                      <h3>25K+</h3>
+                      <p>Active Students</p>
+                  </div>
+              </div>
+          </div>
+      </section>
+      <section className="features" id="features">
+          <div className="container">
+              <h2 className="section-title">Why Choose RateMyCourse?</h2>
+              <div className="features-grid">
+                  <div className="feature-card">
+                      <div className="feature-icon">
+                          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                          </svg>
+                      </div>
+                      <h3>Comprehensive Reviews</h3>
+                      <p>Read detailed reviews covering course quality, difficulty, workload, and instructor effectiveness from real students.</p>
+                  </div>
+                  <div className="feature-card">
+                      <div className="feature-icon">
+                          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                              <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+                          </svg>
+                      </div>
+                      <h3>Advanced Search</h3>
+                      <p>Find courses by name, code, instructor, university, department, or rating. Filter by difficulty, semester, and more.</p>
+                  </div>
+                  <div className="feature-card">
+                      <div className="feature-icon">
+                          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                              <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/>
+                          </svg>
+                      </div>
+                      <h3>Smart Analytics</h3>
+                      <p>View rating trends, course popularity, grade distributions, and compare similar courses across different institutions.</p>
+                  </div>
+                  <div className="feature-card">
+                      <div className="feature-icon">
+                          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                              <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
+                          </svg>
+                      </div>
+                      <h3>Anonymous & Safe</h3>
+                      <p>Share your honest opinions anonymously with our secure platform and robust content moderation system.</p>
+                  </div>
+                  <div className="feature-card">
+                      <div className="feature-icon">
+                          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                              <path d="M17 1H7c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-2-2-2zm-5 20c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm5-4H7V4h10v13z"/>
+                          </svg>
+                      </div>
+                      <h3>Mobile Optimized</h3>
+                      <p>Access reviews on-the-go with our responsive design and mobile app. Perfect for course registration periods.</p>
+                  </div>
+                  <div className="feature-card">
+                      <div className="feature-icon">
+                          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                              <path d="M16 4c0-1.11.89-2 2-2s2 .89 2 2-.89 2-2 2-2-.89-2-2zm4 18v-6h2.5l-2.54-7.63c-.34-1.02-1.28-1.74-2.46-1.74H16c-1.18 0-2.12.72-2.46 1.74L11 16h2.5v6H16zm-9.5-6.5c.83 0 1.5-.67 1.5-1.5s-.67-1.5-1.5-1.5S9 13.17 9 14s.67 1.5 1.5 1.5zM5.5 6c1.11 0 2-.89 2-2s-.89-2-2-2-2 .89-2 2 .89 2 2 2zm2 16v-6H10l-2.54-7.63c-.34-1.02-1.28-1.74-2.46-1.74s-2.12.72-2.46 1.74L0 16h2.5v6H5z"/>
+                          </svg>
+                      </div>
+                      <h3>Community Driven</h3>
+                      <p>Join a community of students helping each other make better academic decisions through shared experiences.</p>
+                  </div>
+              </div>
+          </div>
+      </section>
+      <section className="how-it-works" id="how-it-works">
+          <div className="container">
+              <h2 className="section-title">How It Works</h2>
+              <div className="steps-grid">
+                  <div className="step-card">
+                      <div className="step-number">1</div>
+                      <h3>Search Courses</h3>
+                      <p>Use our powerful search to find courses by name, instructor, university, or department. Filter by your preferences.</p>
+                  </div>
+                  <div className="step-card">
+                      <div className="step-number">2</div>
+                      <h3>Read Reviews</h3>
+                      <p>Browse authentic student reviews covering course quality, difficulty, workload, and instructor teaching style.</p>
+                  </div>
+                  <div className="step-card">
+                      <div className="step-number">3</div>
+                      <h3>Make Decisions</h3>
+                      <p>Use the insights to choose courses that match your learning style, schedule, and academic goals.</p>
+                  </div>
+                  <div className="step-card">
+                      <div className="step-number">4</div>
+                      <h3>Share Experience</h3>
+                      <p>After completing a course, share your experience to help future students make informed decisions.</p>
+                  </div>
+              </div>
+          </div>
+      </section>
+      <section className="cta-section">
+          <div className="container">
+              <h2>Ready to Make Better Academic Choices?</h2>
+              <p>Join thousands of students who are already using RateMyCourse to excel in their academic journey</p>
+              <div>
+                  <a href="#" className="btn btn-primary" style={{ marginRight: '1rem', background: '#06c' }}>Get Started Free</a>
+                  <a href="#" className="btn btn-secondary" style={{ color: '#f5f5f7', borderColor: '#a1a1a6' }}>Browse Courses</a>
+              </div>
+          </div>
+      </section>
     </div>
   );
-}
+};
+
+export default LandingPage;
