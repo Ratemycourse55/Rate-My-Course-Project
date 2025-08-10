@@ -4,7 +4,8 @@ import React from 'react';
 import { SearchResultModal } from '@/components/SearchResultModal';
 
 const LandingPage: React.FC = () => {
-  
+  const [showModal, setShowModal] = React.useState(false);
+
   const goToWriteReview = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
       window.location.href = '/write-review';
@@ -105,6 +106,25 @@ const LandingPage: React.FC = () => {
     };
   }, []);
 
+  // Handle Enter key press in search input to trigger search button click
+  React.useEffect(() => {
+    const searchInput = document.querySelector('.search-input');
+    const searchBtn = document.querySelector('.search-btn');
+    if (!searchInput || !searchBtn) return;
+
+    const handleKeyPress = (e: Event) => {
+      const event = e as KeyboardEvent;
+      if (event.key === 'Enter') {
+        (searchBtn as HTMLElement).click();
+      }
+    };
+
+    searchInput.addEventListener('keydown', handleKeyPress);
+    return () => {
+      searchInput.removeEventListener('keydown', handleKeyPress);
+    };
+  }, []);
+
   return (
     <div>
       <section className="hero" id="home">
@@ -119,10 +139,10 @@ const LandingPage: React.FC = () => {
                 className="search-input"
                 placeholder="Search courses from Rutgers & MIT (e.g., CS439, 6.006, Computer Science)..."
               />
-              <button className="search-btn">
-                <svg width="16" height="16" viewBox="0 0 16 16" style={{ marginRight: 4, verticalAlign: 'middle' }}>
-                  <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z" fill="currentColor"/>
-                </svg>
+              <button className="search-btn" onClick={() => setShowModal(true)}>
+              <svg width="16" height="16" viewBox="0 0 16 16" style={{ marginRight: 4, verticalAlign: 'middle' }}>
+                <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z" fill="currentColor"/>
+              </svg>
                 Search
               </button>
             </div>
@@ -258,6 +278,9 @@ const LandingPage: React.FC = () => {
               </div>
           </div>
       </section>
+      <SearchResultModal open={showModal} onClose={() => setShowModal(false)}>
+          <div>modal is open</div>
+      </SearchResultModal>
     </div>
   );
 };
