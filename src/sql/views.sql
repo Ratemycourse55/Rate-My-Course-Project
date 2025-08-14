@@ -8,7 +8,8 @@ CREATE MATERIALIZED VIEW course_rating_summary AS
         ct.description,
         uv.short_name,
         ROUND(AVG(rv.overall_rating), 2) AS overall_rating,
-        ROUND(AVG(rv.easiness_rating), 2) AS easiness_rating
+        ROUND(AVG(rv.easiness_rating), 2) AS easiness_rating,
+        COUNT(rv.id) AS total_reviews
     FROM
         courses ct
     JOIN

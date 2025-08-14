@@ -15,3 +15,37 @@ export const fetchCourseRatingSummary = async (input: string) => {
         throw error;
     }
 };
+
+export const fetchCourseSummary = async (courseId: number) => {
+    try {
+        let { data: payload, error } = await supabase
+            .from('course_rating_summary')
+            .select('*')
+            .eq('id', courseId)
+            .single();
+
+        if (error) throw error;
+
+        return payload || null;
+    } catch (error) {
+        console.error('Error fetching course summary:', error);
+        throw error;
+    }
+}
+
+export const fetchCourseReviews = async (courseId: number) => {
+    try {
+        let { data: payload, error } = await supabase
+            .from('reviews')
+            .select('*')
+            .eq('course_id', courseId)
+            .order('created_at', { ascending: false });
+
+        if (error) throw error;
+
+        return payload || [];
+    } catch (error) {
+        console.error('Error fetching course reviews:', error);
+        throw error;
+    }
+}
