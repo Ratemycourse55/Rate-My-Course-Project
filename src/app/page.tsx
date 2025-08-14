@@ -1,9 +1,12 @@
 'use client'
 
 import React from 'react';
+import Link from 'next/link'
+
 import { SearchResultModal } from '@/components/SearchResultModal';
 import { fetchCourseRatingSummary } from '@/lib/api';
 import { CourseRatingSummary } from '@/type/dto';
+import { CourseSummaryCard } from '@/components/CourseSummaryCard';
 
 const LandingPage: React.FC = () => {
   const [showModal, setShowModal] = React.useState(false);
@@ -11,11 +14,6 @@ const LandingPage: React.FC = () => {
   const [isLoading, setIsLoading] = React.useState(false);
   const [hasSearchResults, setHasSearchResults] = React.useState(false);
   const [searchResults, setSearchResults] = React.useState<CourseRatingSummary[]>([]);
-
-  const goToWriteReview = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    e.preventDefault();
-      window.location.href = '/write-review';
-  };
 
   // Scroll to section by id
   const scrollToSection = (id: string) => {
@@ -131,6 +129,7 @@ const LandingPage: React.FC = () => {
     };
   }, []);
 
+  // On search course summary
   const onSearchClick = async () => {
     setIsLoading(true);
     if (!searchInput) {
@@ -139,9 +138,10 @@ const LandingPage: React.FC = () => {
       setIsLoading(false);
       return;
     }
-    setSearchResults(await fetchCourseRatingSummary(searchInput));
+    const results = await fetchCourseRatingSummary(searchInput);
+    setSearchResults(results);
     setIsLoading(false);
-    setHasSearchResults(searchResults.length > 0);
+    setHasSearchResults(results.length > 0);
     setShowModal(true);
   };
   
@@ -166,6 +166,7 @@ const LandingPage: React.FC = () => {
       searchBox.style.animation = '';
     }
   }, [isLoading]);
+
   return (
     <div>
       <section className="hero" id="home">
@@ -195,9 +196,9 @@ const LandingPage: React.FC = () => {
             <a className="btn btn-primary" style={{ marginRight: '1rem' }} onClick={e => { e.preventDefault(); scrollToSection("features"); }}>
               Explore Features
             </a>
-            <a className="btn btn-secondary" onClick={goToWriteReview}>
+            <Link href="/search" className="btn btn-secondary">
               Write a Review
-            </a>
+            </Link>
           </div>
         </div>
       </section>
@@ -322,11 +323,18 @@ const LandingPage: React.FC = () => {
           </div>
       </section>
       <SearchResultModal open={showModal} onClose={() => setShowModal(false)}>
-          {hasSearchResults && 
-            <div style={{ marginBottom: '1.5rem' }}>
-                  <p style={{ color: '#86868b', fontSize: '0.875rem' }}>Found {searchResults.length} course{searchResults.length !== 1 ? 's' : ''} matching "{searchInput}"</p>
-            </div>
-          }
+          {hasSearchResults && (
+            <>
+              <div style={{ marginBottom: '1.5rem' }}>
+                <p style={{ color: '#86868b', fontSize: '0.875rem' }}>
+                  Found {searchResults.length} course{searchResults.length !== 1 ? 's' : ''} matching "{searchInput}"
+                </p>
+              </div>
+              {searchResults.map((course) => {
+                return <CourseSummaryCard key={course.id} course={course} />;
+              })}
+            </>
+          )}
           {!hasSearchResults && 
             <div style={{ textAlign: 'center', padding: '3rem' }}>
                 <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>🔍</div>

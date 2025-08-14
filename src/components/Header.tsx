@@ -1,25 +1,12 @@
-'use client'
-
 import React from "react";
+import Link from 'next/link'
 
 const Header: React.FC = () => {
-    // Refresh the page
-    const refreshPage = () => {
-        window.location.reload();
-    };
-
-    // Scroll to section by id
-    const scrollToSection = (id: string) => {
-        const el = document.getElementById(id);
-        if (el) {
-            el.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
-    };
-
+    
     return (
         <header id="header">
             <nav>
-                <div className="logo" onClick={refreshPage} style={{ cursor: "pointer" }}>
+                <div className="logo" style={{ cursor: "pointer" }}>
                     <svg width="32" height="32" viewBox="0 0 32 32" style={{ marginRight: 8, verticalAlign: "middle" }}>
                         <defs>
                             <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -43,24 +30,24 @@ const Header: React.FC = () => {
                 </div>
                 <ul className="nav-links">
                     <li>
-                        <a href="#home" onClick={e => { e.preventDefault(); scrollToSection("home"); }}>Home</a>
+                        <Link href="/#home">Home</Link>
                     </li>
                     <li>
-                        <a href="#features" onClick={e => { e.preventDefault(); scrollToSection("features"); }}>Features</a>
+                       <Link href="/#features">Features</Link>
                     </li>
                     <li>
-                        <a href="#how-it-works" onClick={e => { e.preventDefault(); scrollToSection("how-it-works"); }}>How it Works</a>
+                       <Link href="/#how-it-works">How it Works</Link>
                     </li>
                     <li>
-                        <a href="#about" onClick={e => { e.preventDefault(); scrollToSection("about"); }}>About</a>
+                       <Link href="/#about">About</Link>
                     </li>
                     <li>
-                        <a href="#contact" onClick={e => { e.preventDefault(); scrollToSection("contact"); }}>Contact</a>
+                       <Link href="/#contact">Contact</Link>
                     </li>
                 </ul>
                 <div className="cta-buttons">
-                    <a href="#" className="btn btn-secondary">Sign In</a>
-                    <a href="#" className="btn btn-primary">Sign Up</a>
+                    <Link href="#" className="btn btn-secondary">Sign In</Link>
+                    <Link href="#" className="btn btn-primary">Sign Up</Link>
                 </div>
                 <div className="mobile-menu">
                     <span></span>
