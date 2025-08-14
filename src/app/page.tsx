@@ -2,9 +2,15 @@
 
 import React from 'react';
 import { SearchResultModal } from '@/components/SearchResultModal';
+import { fetchCourseRatingSummary } from '@/lib/api';
+import { CourseRatingSummary } from '@/type/dto';
 
 const LandingPage: React.FC = () => {
   const [showModal, setShowModal] = React.useState(false);
+  const [searchInput, setSearchInput] = React.useState('');
+  const [isLoading, setIsLoading] = React.useState(false);
+  const [hasSearchResults, setHasSearchResults] = React.useState(false);
+  const [searchResults, setSearchResults] = React.useState<CourseRatingSummary[]>([]);
 
   const goToWriteReview = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
@@ -125,6 +131,41 @@ const LandingPage: React.FC = () => {
     };
   }, []);
 
+  const onSearchClick = async () => {
+    setIsLoading(true);
+    if (!searchInput) {
+      setHasSearchResults(false);
+      setShowModal(true);
+      setIsLoading(false);
+      return;
+    }
+    setSearchResults(await fetchCourseRatingSummary(searchInput));
+    setIsLoading(false);
+    setHasSearchResults(searchResults.length > 0);
+    setShowModal(true);
+  };
+  
+  // Update search button and box style when isLoading changes
+  React.useEffect(() => {
+    const searchBtn = document.querySelector('.search-btn') as HTMLElement | null;
+    const searchBox = document.querySelector('.search-box') as HTMLElement | null;
+    if (!searchBtn || !searchBox) return;
+
+    if (isLoading) {
+      searchBtn.innerHTML = '<span class="loading"></span> Searching...';
+      searchBtn.style.background = 'linear-gradient(135deg, #004499 0%, #003366 100%)';
+      searchBox.style.animation = 'pulse 1.5s infinite';
+    } else {
+      searchBtn.innerHTML = `
+        <svg width="16" height="16" viewBox="0 0 16 16" style="margin-right: 4px; vertical-align: middle;">
+          <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z" fill="currentColor"/>
+        </svg>
+        Search
+      `;
+      searchBtn.style.background = '';
+      searchBox.style.animation = '';
+    }
+  }, [isLoading]);
   return (
     <div>
       <section className="hero" id="home">
@@ -138,11 +179,13 @@ const LandingPage: React.FC = () => {
                 type="text"
                 className="search-input"
                 placeholder="Search courses from Rutgers & MIT (e.g., CS439, 6.006, Computer Science)..."
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
               />
-              <button className="search-btn" onClick={() => setShowModal(true)}>
-              <svg width="16" height="16" viewBox="0 0 16 16" style={{ marginRight: 4, verticalAlign: 'middle' }}>
-                <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z" fill="currentColor"/>
-              </svg>
+              <button className="search-btn" onClick={onSearchClick}>
+                <svg width="16" height="16" viewBox="0 0 16 16" style={{ marginRight: 4, verticalAlign: 'middle' }}>
+                  <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z" fill="currentColor"/>
+                </svg>
                 Search
               </button>
             </div>
@@ -279,7 +322,18 @@ const LandingPage: React.FC = () => {
           </div>
       </section>
       <SearchResultModal open={showModal} onClose={() => setShowModal(false)}>
-          <div>modal is open</div>
+          {hasSearchResults && 
+            <div style={{ marginBottom: '1.5rem' }}>
+                  <p style={{ color: '#86868b', fontSize: '0.875rem' }}>Found {searchResults.length} course{searchResults.length !== 1 ? 's' : ''} matching "{searchInput}"</p>
+            </div>
+          }
+          {!hasSearchResults && 
+            <div style={{ textAlign: 'center', padding: '3rem' }}>
+                <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>🔍</div>
+                <h3 style={{ color: '#1d1d1f', marginBottom: '0.5rem' }}>No courses found</h3>
+                <p style={{ color: '#86868b' }}>Try searching for course codes like "CS111", "6.006" or department names like "Computer Science", "MIT"</p>
+            </div>
+          }
       </SearchResultModal>
     </div>
   );
