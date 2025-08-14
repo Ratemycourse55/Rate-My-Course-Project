@@ -233,18 +233,6 @@ body {
     to { opacity: 1; transform: translateY(0); }
 }
 
-.form-section {
-    margin-bottom: 2rem;
-}
-
-.form-label {
-    display: block;
-    font-weight: 500;
-    color: #1d1d1f;
-    margin-bottom: 1rem;
-    font-size: 1rem;
-}
-
 .rating-input {
     display: flex;
     gap: 1rem;
@@ -298,12 +286,6 @@ body {
     outline: none;
     border-color: #06c;
     box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
-}
-
-.form-buttons {
-    display: flex;
-    gap: 1rem;
-    justify-content: flex-end;
 }
 
 .btn-secondary {

@@ -71,7 +71,7 @@ export const CourseSummaryCard: React.FC<{ course: CourseRatingSummary }> = ({ c
             >
                 <span style={{ color: '#86868b', fontSize: '0.875rem' }}>{course.department}</span>
                 <span style={{ color: '#86868b', fontSize: '0.875rem' }}>
-                {course.credits}
+                {course.credits} units
                 </span>
             </div>
             </div>
@@ -133,6 +133,7 @@ export const CourseSummaryCard: React.FC<{ course: CourseRatingSummary }> = ({ c
                 Easiness: {course.easiness_rating}/5
             </span>
             </div>
+            <Link href={`/search/${course.id}`} style={{ color: 'white', textDecoration: 'none' }}>
             <button
             style={{
                 background: '#06c',
@@ -147,10 +148,9 @@ export const CourseSummaryCard: React.FC<{ course: CourseRatingSummary }> = ({ c
             onMouseOver={e => ((e.currentTarget as HTMLButtonElement).style.background = '#004499')}
             onMouseOut={e => ((e.currentTarget as HTMLButtonElement).style.background = '#06c')}
             >
-            <Link href={`/search/${course.id}`} style={{ color: 'white', textDecoration: 'none' }}>
                 View Reviews
-            </Link>
             </button>
+            </Link>
         </div>
         </div>
     )
