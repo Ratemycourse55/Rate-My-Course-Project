@@ -1,7 +1,7 @@
 import React from 'react';
 import { CourseReviewForm } from '@/components/CourseReviewForm';
-import { fetchCourseSummary } from '@/lib/api';
-import { CourseRatingSummary } from '@/type/dto';
+import { fetchCourseSummary, submitCourseReview } from '@/lib/api';
+import { CourseRatingSummary, CourseReview } from '@/type/dto';
 import './style.css';
 
 async function CourseReviewPage({ 
@@ -13,6 +13,11 @@ async function CourseReviewPage({
 
     const courseSummary: CourseRatingSummary = await fetchCourseSummary(Number(course));
 
+    async function submitForm(data: any) {
+        'use server';
+        await submitCourseReview(data);
+    }
+
     return (
         <div className="main-container-review">
             <div className="course-header-review">
@@ -23,13 +28,7 @@ async function CourseReviewPage({
                 </div>
                 <p className="course-description">Share your experience to help other students make informed decisions</p>
             </div>
-            <div className="review-form-container">
-                <div className="form-header">
-                    <h2>Write Your Review</h2>
-                    <p>Your honest feedback helps the community</p>
-                </div>
-                <CourseReviewForm course={courseSummary}/>
-            </div>
+            <CourseReviewForm course={courseSummary} onSubmit={submitForm}/>
         </div>
     );
 };

@@ -49,3 +49,19 @@ export const fetchCourseReviews = async (courseId: number) => {
         throw error;
     }
 }
+
+export const submitCourseReview = async (reviewData: any) => {
+    try {
+        const { data, error } = await supabase
+            .from('reviews')
+            .insert([ reviewData ])
+            .select()
+
+        if (error) throw error;
+
+        return data || null;
+    } catch (error) {
+        console.error('Error submitting course review:', error);
+        throw error;
+    }
+}
