@@ -3,10 +3,10 @@
 import React from 'react';
 import Link from 'next/link'
 
-import { SearchResultModal } from '@/components/SearchResultModal';
+import { SearchResultModal } from '@/components/server/SearchResultModal';
 import { fetchCourseRatingSummary } from '@/lib/api';
 import { CourseRatingSummary } from '@/type/dto';
-import { CourseSummaryCard } from '@/components/CourseSummaryCard';
+import { CourseSummaryCard } from '@/components/server/CourseSummaryCard';
 
 const LandingPage: React.FC = () => {
   const [showModal, setShowModal] = React.useState(false);

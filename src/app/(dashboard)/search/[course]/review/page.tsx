@@ -1,7 +1,7 @@
 import React from 'react';
-import { CourseReviewForm } from '@/components/CourseReviewForm';
+import { CourseReviewForm } from '@/components/client/CourseReviewForm';
 import { fetchCourseSummary, submitCourseReview } from '@/lib/api';
-import { CourseRatingSummary, CourseReview } from '@/type/dto';
+import { CourseRatingSummary } from '@/type/dto';
 import './style.css';
 
 async function CourseReviewPage({ 
