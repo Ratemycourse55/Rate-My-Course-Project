@@ -1,8 +1,10 @@
-import { supabase } from "./supabase/client";
+'use server';
+
+import { supabaseClient } from "./supabase/client";
 
 export const fetchCourseRatingSummary = async (input: string) => {
     try {
-        let { data: payload, error } = await supabase
+        let { data: payload, error } = await supabaseClient
             .from('course_rating_summary')
             .select('*')
             .or(`course_name.ilike.%${input}%,course_code.ilike.%${input}%`);
@@ -18,7 +20,7 @@ export const fetchCourseRatingSummary = async (input: string) => {
 
 export const fetchCourseSummary = async (courseId: number) => {
     try {
-        let { data: payload, error } = await supabase
+        let { data: payload, error } = await supabaseClient
             .from('course_rating_summary')
             .select('*')
             .eq('id', courseId)
@@ -35,7 +37,7 @@ export const fetchCourseSummary = async (courseId: number) => {
 
 export const fetchCourseReviews = async (courseId: number) => {
     try {
-        let { data: payload, error } = await supabase
+        let { data: payload, error } = await supabaseClient
             .from('reviews')
             .select('*')
             .eq('course_id', courseId)
@@ -52,7 +54,7 @@ export const fetchCourseReviews = async (courseId: number) => {
 
 export const submitCourseReview = async (reviewData: any) => {
     try {
-        const { data, error } = await supabase
+        const { data, error } = await supabaseClient
             .from('reviews')
             .insert([ reviewData ])
             .select()
@@ -65,3 +67,20 @@ export const submitCourseReview = async (reviewData: any) => {
         throw error;
     }
 }
+
+export const checkUserNameAvailability = async (userName: string) => {
+    try {
+        const { data, error } = await supabaseClient
+            .from('profiles')
+            .select('id')
+            .eq('username', userName)
+            .maybeSingle();
+
+        if (error) throw error;
+
+        return !data;
+    } catch (error) {
+        console.error('Error checking username availability:', error);
+        throw error;
+    }
+};

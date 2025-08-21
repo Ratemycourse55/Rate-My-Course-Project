@@ -48,8 +48,8 @@ const Header: React.FC = () => {
                     </li>
                 </ul>
                 <div className="cta-buttons">
-                    <Link href="#" className="btn btn-secondary">Sign In</Link>
-                    <Link href="#" className="btn btn-primary">Sign Up</Link>
+                    <Link href="/login" className="btn btn-secondary">Sign In</Link>
+                    <Link href="/signup" className="btn btn-primary">Sign Up</Link>
                 </div>
                 <div className="mobile-menu">
                     <span></span>
