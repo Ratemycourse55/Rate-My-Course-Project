@@ -2,7 +2,8 @@
 
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
-import { supabaseServer } from '@/lib/supabase/server'
+import { supabaseServer } from './supabase/server'
+import { supabaseClient } from './supabase/client';
 
 export async function login(formData: FormData) {
   const authClient = await supabaseServer()
@@ -47,3 +48,20 @@ export async function signup(formData: FormData) {
   revalidatePath('/', 'layout')
   redirect('/')
 }
+
+export const checkUserNameAvailability = async (userName: string) => {
+    try {
+        const { data, error } = await supabaseClient
+            .from('profiles')
+            .select('id')
+            .eq('username', userName)
+            .maybeSingle();
+
+        if (error) throw error;
+
+        return !data;
+    } catch (error) {
+        console.error('Error checking username availability:', error);
+        throw error;
+    }
+};

@@ -27,6 +27,18 @@ header {
     border-bottom: 1px solid rgba(0, 0, 0, 0.1);
 }
 
+.avatar {
+    padding: 0.5rem 0.75rem;
+    border-radius: 50%;
+    background: #06c;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
 nav {
     display: flex;
     justify-content: space-between;

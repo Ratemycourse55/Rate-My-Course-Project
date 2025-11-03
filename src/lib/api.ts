@@ -1,6 +1,4 @@
-'use server';
-
-import { supabaseClient } from "./supabase/client";
+import { supabaseClient } from './supabase/client';
 
 export const fetchCourseRatingSummary = async (input: string) => {
     try {
@@ -67,20 +65,3 @@ export const submitCourseReview = async (reviewData: any) => {
         throw error;
     }
 }
-
-export const checkUserNameAvailability = async (userName: string) => {
-    try {
-        const { data, error } = await supabaseClient
-            .from('profiles')
-            .select('id')
-            .eq('username', userName)
-            .maybeSingle();
-
-        if (error) throw error;
-
-        return !data;
-    } catch (error) {
-        console.error('Error checking username availability:', error);
-        throw error;
-    }
-};

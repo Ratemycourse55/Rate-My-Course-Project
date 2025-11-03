@@ -3,20 +3,17 @@ import { CourseReviewForm } from '@/components/client/CourseReviewForm';
 import { fetchCourseSummary, submitCourseReview } from '@/lib/api';
 import { CourseRatingSummary } from '@/type/dto';
 import './style.css';
+import withAuth from '@/components/server/WithAuth';
 
-async function CourseReviewPage({ 
-    params 
-}: { 
-    params: Promise<{ course: string }>
-}) {
+const CourseReviewPage: React.FC<{ params: Promise<{ course: string }> }> = async ({ params }) => {
     const { course } = await params;
 
     const courseSummary: CourseRatingSummary = await fetchCourseSummary(Number(course));
 
-    async function submitForm(data: any) {
+    const submitForm = async (data: any) => {
         'use server';
         await submitCourseReview(data);
-    }
+    };
 
     return (
         <div className="main-container-review">
@@ -33,4 +30,4 @@ async function CourseReviewPage({
     );
 };
 
-export default CourseReviewPage;
+export default withAuth(CourseReviewPage);

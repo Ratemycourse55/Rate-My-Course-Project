@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef } from 'react';
-import { checkUserNameAvailability } from '@/lib/api';
+import { checkUserNameAvailability } from '@/lib/actions';
 import { signup } from '@/lib/actions';
 
 const SignUpContainer: React.FC = () => {
@@ -282,15 +282,11 @@ const SignUpContainer: React.FC = () => {
 
     const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        const isFirstNameValid = validateFirstName((firstNameFormHtml.current?.querySelector('input') as HTMLInputElement).value);
-        const isLastNameValid = validateLastName((lastNameFormHtml.current?.querySelector('input') as HTMLInputElement).value);
-        const isUsernameValid = validateUsername((userNameFormHtml.current?.querySelector('input') as HTMLInputElement).value);
-        const isEmailValid = validateEmail((emailFormHtml.current?.querySelector('input') as HTMLInputElement).value);
-        const isPasswordValid = validatePassword((passwordFormHtml.current?.querySelector('input') as HTMLInputElement).value);
-        const isConfirmPasswordValid = validateConfirmPassword((confirmPasswordFormHtml.current?.querySelector('input') as HTMLInputElement).value);
 
-        if (!isFirstNameValid || !isLastNameValid || !isUsernameValid || !isEmailValid || !isPasswordValid || !isConfirmPasswordValid) {
-            return;
+        for (const key in validation) { 
+            if (!validation[key as keyof typeof validation]) {
+                return;
+            }
         }
 
         if (!SignUpButtonHtml.current) return;

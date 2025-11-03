@@ -4,11 +4,7 @@ import {fetchCourseSummary, fetchCourseReviews } from '@/lib/api';
 import { CourseRatingSummary, CourseReview } from '@/type/dto';
 import './style.css';
 
-async function CoursePage({
-  params,
-}: {
-  params: Promise<{ course: string }>
-}) {
+const CoursePage: React.FC<{ params: Promise<{ course: string }> }> = async ({ params }) => {
   const { course } = await params;
 
   const [courseSummary, courseReviews]: [CourseRatingSummary, CourseReview[]] = await Promise.all([

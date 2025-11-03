@@ -2,9 +2,32 @@
 
 import React from "react";
 import Link from 'next/link'
+import { redirect } from 'next/navigation'
+import { supabaseClient } from '@/lib/supabase/client';
 
 const Header: React.FC = () => {
-    
+    const [user, setUser] = React.useState<any>(null);
+
+    React.useEffect(() => {
+        const fetchUser = async () => {
+            const { data: { session }, error } = await supabaseClient.auth.getSession();
+            if (session && session.user) {
+                setUser(session.user.user_metadata);
+            }
+        };
+        fetchUser();
+    }, []);
+
+    const onSignOut = async () => {
+        const { error } = await supabaseClient.auth.signOut()
+        setUser(null);
+         if (error) {
+            console.error("Error signing out:", error)
+            redirect('/error');
+        }
+        redirect('/logout');
+    }
+
     return (
         <header id="header">
             <nav>
@@ -48,8 +71,21 @@ const Header: React.FC = () => {
                     </li>
                 </ul>
                 <div className="cta-buttons">
-                    <Link href="/login" className="btn btn-secondary">Sign In</Link>
-                    <Link href="/signup" className="btn btn-primary">Sign Up</Link>
+                    {user && (
+                        <>
+                            <div className="avatar">
+                                {user.first_name[0].toUpperCase()}
+                                {user.last_name[0].toUpperCase()}
+                            </div>
+                            <button className="btn btn-secondary" onClick={onSignOut}>Sign Out</button>
+                        </>
+                    )}
+                    {!user && (
+                        <>
+                            <Link href="/login" className="btn btn-secondary">Sign In</Link>
+                            <Link href="/signup" className="btn btn-primary">Sign Up</Link>
+                        </>
+                    )}
                 </div>
                 <div className="mobile-menu">
                     <span></span>
